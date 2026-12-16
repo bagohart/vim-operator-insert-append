@@ -43,6 +43,12 @@ There is usually no good reason to change this setting.
 Requires [vim-repeat](https://github.com/tpope/vim-repeat).\
 Developed and tested on Neovim 0.4.3. When I tested it on Vim 8.2, it worked, too.
 
+## Update for nvim 0.13 / AI usage
+This plugin supports multicursors, and now supports dot repeat without vim-repeat.  
+The one major problem that it had is thus lifted.
+
+The original version of this plugin was written entirely by hand. The necessary modifications to make it run with multicursors on nvim 0.13, and to remove the dependency on `vim-repeat` were done by Claude.
+
 # Limitations
 * Typing `5i<BS><Esc>` removes 5 characters, but `5<Leader>aiw<BS><Esc>` removes only 1 character. Repetitions of `i<BS><Esc>` don't work at all.
 This will not be changed, since this is a side effect of a workaround for a previous bug, where typing `5<Leader>aiw<Esc>` would insert 5 times the *previous* insert.
