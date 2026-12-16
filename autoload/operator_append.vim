@@ -15,35 +15,24 @@ endfunction
 
 function! operator_append#OperatorFirstInvocation(type) abort
     " echom "Called operator_append#OperatorFirstInvocation() with type=" . a:type . " and count=" . s:count
-    let s:inserted_char_in_insert_mode = 0
     if a:type ==# 'char' || ( a:type ==# 'line' && !g:OperatorInsertAppend_linewise_motions_select_whole_lines )
-        " We check if the mark is the end of the line. You would expect that there is a simple function for this check
-        " but apparently there is not. Comparing col("$") == col("']") fails with multi byte characters >_>
-        let mark_pos = getpos("']")
-        normal! `]$
-        let end_of_line_pos = getpos(".")
-        if mark_pos[2] ==# end_of_line_pos[2]
-            startinsert!
-        else
-            normal! `]l
-            startinsert
-        endif
-        if exists('*repeat#set')
-            call s:CreateAutocommands()
-            call repeat#set("\<Plug>(OperatorAppend-first-repeat)")
-        endif
+        " Append after the end of the {motion}. This works at the end of the line, too.
+        call setpos(".", getpos("']"))
     elseif a:type ==# 'line' && g:OperatorInsertAppend_linewise_motions_select_whole_lines
-        normal `]$m]
-        startinsert!
-        if exists('*repeat#set')
-            call s:CreateAutocommands()
-            call repeat#set("\<Plug>(OperatorAppend-first-repeat)")
-        endif
+        normal! `]$m]
     else
         throw "Called OperatorAppend from mode " . a:type . ". This should never happen!"
     endif
+    if operator_insert_append#EnterInsertMode('a')
+        return
+    endif
+    let s:inserted_char_in_insert_mode = 0
+    if exists('*repeat#set')
+        call s:CreateAutocommands()
+        call repeat#set("\<Plug>(OperatorAppend-first-repeat)")
+    endif
 
-    " :startinsert is activated only after this function exits!
+    " Insert mode is entered only after this function exits!
     let g:OperatorAppend_invoked_from_operator = 1
     " echom "Exit OperatorFirstInvocation. g:OperatorAppend_invoked_from_operator is now " . g:OperatorAppend_invoked_from_operator
 endfunction

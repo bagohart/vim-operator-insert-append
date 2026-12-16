@@ -13,24 +13,21 @@ function! operator_insert#OperatorFirstInvocation(type) abort
     " echom "Called operator_insert#OperatorFirstInvocation() with type=" . a:type . " and count=" . s:count
     if a:type ==# 'char' || ( a:type ==# 'line' && !g:OperatorInsertAppend_linewise_motions_select_whole_lines )
         call setpos(".", getpos("'["))
-        startinsert " This is only started after this function!
-        if exists('*repeat#set')
-            call s:CreateAutocommands()
-            call repeat#set("\<Plug>(OperatorInsert-first-repeat)")
-        end
     elseif a:type ==# 'line' && g:OperatorInsertAppend_linewise_motions_select_whole_lines
         call setpos(".", getpos("'["))
         normal! 0
-        startinsert " This is only started after this function!
-        if exists('*repeat#set')
-            call s:CreateAutocommands()
-            call repeat#set("\<Plug>(OperatorInsert-first-repeat)")
-        end
     else
         throw "Called OperatorInsert from mode " . a:type . ". This should never happen!"
     endif
+    if operator_insert_append#EnterInsertMode('i')
+        return
+    endif
+    if exists('*repeat#set')
+        call s:CreateAutocommands()
+        call repeat#set("\<Plug>(OperatorInsert-first-repeat)")
+    end
 
-    " :startinsert is activated only after this function exits!
+    " Insert mode is entered only after this function exits!
     let g:OperatorInsert_invoked_from_operator = 1
     let s:inserted_char_in_insert_mode = 0
     " echom "Exit OperatorFirstInvocation. g:OperatorInsert_invoked_from_operator is now " . g:OperatorInsert_invoked_from_operator
