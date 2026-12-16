@@ -25,6 +25,8 @@ function! operator_insert#OperatorFirstInvocation(type) abort
     if exists('*repeat#set')
         call s:CreateAutocommands()
         call repeat#set("\<Plug>(OperatorInsert-first-repeat)")
+    else
+        call operator_insert_append#SetupDotRepeat('operator_insert#DotRepeat')
     end
 
     " Insert mode is entered only after this function exits!
@@ -41,6 +43,23 @@ function! s:SaveCountBeforeRepeat() abort " {{{
         let s:count = v:count1
     endif
 endfunction " }}}
+
+" Dot-repeat without vim-repeat {{{
+" See operator_insert_append#SetupDotRepeat()
+function! operator_insert#DotRepeat(type) abort
+    let text = operator_insert_append#RepeatText()
+    if text ==# ''
+        return
+    endif
+    if a:type ==# 'char' || ( a:type ==# 'line' && !g:OperatorInsertAppend_linewise_motions_select_whole_lines )
+        call setpos(".", getpos("'["))
+    else
+        call setpos(".", getpos("'["))
+        normal! 0
+    endif
+    execute "keepjumps normal! i" . text . "\<Esc>"
+endfunction
+" }}}
 
 " Operator Insert first repeat {{{
 function! operator_insert#SetupOperatorFirstRepeat() abort
